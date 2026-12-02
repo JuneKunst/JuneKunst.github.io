@@ -175,6 +175,93 @@
       .arch-route li { flex: 1; }
       .arch-route li + li::before { left: -1.1rem; top: calc(50% - .55rem); content: "→"; }
     }
+
+    .turn-test-grid { display: grid; gap: 1rem 1.5rem; align-items: start; margin-block: 1.25rem; }
+    .turn-figure { margin: 0; padding: .875rem; border: 1px solid var(--line); background: var(--surface); }
+    .turn-figure figcaption { margin-bottom: .625rem; color: var(--ink); font-weight: 700; }
+    .turn-sketch {
+      --center-x: 42%;
+      --radius: clamp(2.875rem, 12vw, 3.75rem);
+      position: relative;
+      height: 12.5rem;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--accent-surface);
+    }
+    .turn-orbit {
+      position: absolute;
+      top: 50%;
+      left: var(--center-x);
+      width: calc(2 * var(--radius));
+      aspect-ratio: 1;
+      border: 2px dashed var(--muted);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .turn-orbit::before, .turn-orbit::after, .turn-pivot, .turn-axis-dot {
+      position: absolute;
+      width: .7rem;
+      height: .7rem;
+      border: 2px solid var(--surface);
+      border-radius: 50%;
+      background: var(--accent-ink);
+      content: "";
+      transform: translate(-50%, -50%);
+    }
+    .turn-orbit::before { top: 0; left: 50%; }
+    .turn-orbit::after { top: 100%; left: 50%; }
+    .turn-pivot { top: 50%; left: var(--center-x); background: var(--ink); }
+    .turn-chassis {
+      position: absolute;
+      top: 50%;
+      left: calc(var(--center-x) + var(--radius));
+      width: 4rem;
+      height: 5.25rem;
+      border: 2px solid var(--accent-ink);
+      border-radius: .4rem;
+      background: var(--surface);
+      transform: translate(-50%, -50%);
+    }
+    .turn-chassis::before, .turn-chassis::after {
+      position: absolute;
+      inset-block: 35%;
+      width: .45rem;
+      border-radius: .15rem;
+      background: var(--copy);
+      content: "";
+    }
+    .turn-chassis::before { left: -.35rem; }
+    .turn-chassis::after { right: -.35rem; }
+    .turn-axle { position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--muted); }
+    .turn-axis-dot { top: 50%; left: 50%; }
+    .turn-heading {
+      position: absolute;
+      top: -12%;
+      left: 50%;
+      height: 53%;
+      width: 2px;
+      background: var(--accent-ink);
+      transform: translateX(-50%);
+    }
+    .turn-heading::before {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: .45rem;
+      height: .45rem;
+      border-top: 2px solid var(--accent-ink);
+      border-left: 2px solid var(--accent-ink);
+      content: "";
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .turn-legend { margin: .625rem 0 0; padding-left: 1.125rem; font-size: .875rem; }
+    .turn-steps { margin: 0; padding-left: 1.4rem; }
+    .turn-steps li + li { margin-top: .55rem; }
+    .turn-steps strong { color: var(--ink); }
+    .turn-calc { padding: .75rem 1rem; border-left: 3px solid var(--accent); background: var(--accent-surface); }
+    @media (min-width: 46rem) {
+      .turn-test-grid { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
+    }
   </style>
 </head>
 <body>
@@ -209,6 +296,7 @@
         <a href="#vla">VLA와 안전 검사</a>
         <a href="#records">회차 기록</a>
         <a href="#results">검증 결과</a>
+        <a href="#rotation-calibration">회전 중심 시험</a>
         <a href="#next">실물 평가 과제</a>
       </nav>
 
@@ -337,6 +425,40 @@
               <dd>라즈베리파이에서 ROS 2 빌드를 확인했다. 회차 집계와 명령 기록에 대한 오프라인 테스트 6개가 통과했다. 실물 로봇의 주행·파지와 전체 수거는 아직 시험 전이다.</dd>
             </div>
           </dl>
+        </section>
+
+        <section aria-labelledby="rotation-calibration">
+          <h2 id="rotation-calibration">실물 로봇의 회전 중심 찾기</h2>
+          <p>실물 로봇이 제자리 회전할 때 바닥의 어느 점을 중심으로 도는지 측정한다. 눈에 보이는 회전 중심을 차체 기준 앞으로·왼쪽으로 몇 mm 떨어져 있는지 계산하고, 경로에 제자리 회전을 넣을 때 필요한 공간을 추정한다. 아래는 시험 계획이다.</p>
+
+          <div class="turn-test-grid">
+            <figure class="turn-figure">
+              <figcaption>위에서 본 바퀴축 중점의 궤적</figcaption>
+              <div class="turn-sketch" role="img" aria-label="검은 점은 추정 회전 중심이다. 좌우 바퀴축의 중점을 나타내는 파란 점이 회전하면서 원형 점선을 따라 이동한다. 로봇의 정면 방향은 파란 화살표로 표시했다.">
+                <span class="turn-orbit" aria-hidden="true"></span>
+                <span class="turn-pivot" aria-hidden="true"></span>
+                <div class="turn-chassis" aria-hidden="true">
+                  <span class="turn-axle"></span>
+                  <span class="turn-heading"></span>
+                  <span class="turn-axis-dot"></span>
+                </div>
+              </div>
+              <ul class="turn-legend">
+                <li>파란 점은 여러 시점에 기록한 바퀴축 중점</li>
+                <li>파란 화살표는 그 자세에서의 차체 정면</li>
+                <li>검은 점은 위치·방향 표본으로 구할 회전 중심. 차이는 이해를 돕기 위해 크게 그렸다.</li>
+              </ul>
+            </figure>
+
+            <ol class="turn-steps">
+              <li><strong>차체 기준 잡기.</strong> 구동 바퀴축의 중점과 정면을 표시한다. 평평한 바닥에서 짧게 좌·우 회전해 방향과 정지를 확인한다.</li>
+              <li><strong>회전 중 자세 기록.</strong> 양방향 각각 3회, 저속으로 반 바퀴에서 한 바퀴 회전한다. LiDAR 위치 추정 또는 고정된 상단 영상에서 중간 자세의 <code>x, y, yaw</code>를 여러 시점에 기록한다.</li>
+              <li><strong>회전 중심 계산.</strong> 여러 자세에 공통으로 맞는 중심을 구해 차체 기준 앞·왼쪽 오프셋과 오차를 본다. 방향과 회차를 바꿔 같은 위치가 나오는지 확인한다.</li>
+              <li><strong>경로에 반영.</strong> 반복 시험에서 확인한 중심과 차체 외곽으로 회전 중 지나가는 영역을 계산한다. 그 영역을 비울 수 있는 구간에 제자리 회전을 후보로 넣는다.</li>
+            </ol>
+          </div>
+
+          <p class="turn-calc">좌·우 회전에서 추정 중심이 크게 달라지거나 고정 중심과의 오차가 크면, 바퀴 미끄럼이나 바닥·캐스터 상태를 먼저 확인한다. 실물 위치 기록이 확보되면 회차별 중심과 편차를 비교할 예정이다.</p>
         </section>
 
         <section aria-labelledby="next">
