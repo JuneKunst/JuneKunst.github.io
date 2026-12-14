@@ -60,11 +60,11 @@ mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",themeV
   fontFamily:'"Pretendard Variable",Pretendard,system-ui,sans-serif',primaryColor:"#e6e0f5",primaryBorderColor:"#5645d4",
   primaryTextColor:"#1a1a1a",lineColor:"#5d5b54",secondaryColor:"#dcecfa",tertiaryColor:"#f6f5f4"}});
 // 쓴 노트 목록. 새 노트를 쓰면 여기에 파일 이름을 추가한다.
-const NOTES=["00-지도","C4-회전행렬","D1-동차변환","D3-TF2"];
+const NOTES=["00-지도","C4-회전행렬","D1-동차변환","D3-TF2","K0-러스트-학습-계획"];
 // 절 이름에 따라 카드 색을 정한다 (Notion 카드 틴트)
 const TINT=[["오늘 배운 것","yellow"],["왜 필요한가","peach"],["그림으로 보기","plain"],["직접 돌려 본 것","mint"],
   ["헷갈리는","rose"],["프로젝트에서 만난","sky"],["스스로 점검","lavender"],["더 볼 것","cream"]];
-const byId={};NOTES.forEach(n=>{const m=n.match(/^([A-J]\d+)-/);if(m)byId[m[1]]=n;});
+const byId={};NOTES.forEach(n=>{const m=n.match(/^([A-K]\d+)-/);if(m)byId[m[1]]=n;});
 const app=document.getElementById("app");
 const link=id=>byId[id]?`<a class="id" href="#/${byId[id]}">${id}</a>`:`<a class="todo" title="작성 예정">${id}</a>`;
 function cards(){
@@ -83,13 +83,13 @@ async function show(){
   const res=await fetch(encodeURI(name+".md"));
   if(!res.ok){app.textContent="노트를 찾을 수 없습니다: "+name;return;}
   let md=await res.text();
-  md=md.replace(/\[\[([A-J]\d+)[^\]]*\]\]/g,(_,id)=>`@@${id}@@`);
+  md=md.replace(/\[\[([A-K]\d+)[^\]]*\]\]/g,(_,id)=>`@@${id}@@`);
   const html=marked.parse(md.replace(/```mermaid\n([\s\S]*?)```/g,(_,c)=>`<div class="mermaid">${c.replace(/</g,"&lt;")}</div>\n`));
-  app.innerHTML=html.replace(/@@([A-J]\d+)@@/g,(_,id)=>link(id));
+  app.innerHTML=html.replace(/@@([A-K]\d+)@@/g,(_,id)=>link(id));
   // 표와 본문에 적힌 번호(D3 같은 것)도 링크로
-  const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("pre,code,a,.mermaid,h1,h2")?NodeFilter.FILTER_REJECT:/\b[A-J]\d\b/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}),ts=[];
+  const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("pre,code,a,.mermaid,h1,h2")?NodeFilter.FILTER_REJECT:/\b[A-K]\d+\b/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}),ts=[];
   while(w.nextNode())ts.push(w.currentNode);
-  ts.forEach(t=>{const s=document.createElement("span");s.innerHTML=t.nodeValue.replace(/</g,"&lt;").replace(/\b([A-J]\d)\b/g,(_,id)=>byId[id]?link(id):id);t.replaceWith(s);});
+  ts.forEach(t=>{const s=document.createElement("span");s.innerHTML=t.nodeValue.replace(/</g,"&lt;").replace(/\b([A-K]\d+)\b/g,(_,id)=>byId[id]?link(id):id);t.replaceWith(s);});
   cards();
   document.title=(app.querySelector("h1")?.textContent||"로봇 개념 노트");
   window.scrollTo(0,0);
