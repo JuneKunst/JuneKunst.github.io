@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>로봇 개념 노트</title>
+<style>
+body{margin:0;background:#f7f7f5;color:#1d2733;font:16px/1.8 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
+header{padding:14px 22px;background:#fff;border-bottom:1px solid #e3e3df;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+header a{color:#1d2733;text-decoration:none;font-weight:700}header small{color:#777}
+main{max-width:900px;margin:0 auto;padding:24px 22px 80px}
+table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
+th,td{border:1px solid #deded9;padding:6px 9px;vertical-align:top}th{background:#efefea;text-align:left}
+pre{background:#fff;border:1px solid #deded9;padding:12px;overflow:auto;border-radius:6px;font-size:13.5px;line-height:1.5}
+code{background:#ecece7;padding:1px 4px;border-radius:3px}pre code{background:none;padding:0}
+.mermaid{background:#fff;border:1px solid #deded9;border-radius:6px;padding:12px;margin:14px 0;text-align:center}
+a{color:#1b5fa8}a.todo{color:#999;text-decoration:none;border-bottom:1px dotted #bbb}
+h1{line-height:1.35}h2{margin-top:2em;border-bottom:1px solid #e3e3df;padding-bottom:4px}
+</style></head><body>
+<header><a href="#/00-지도">로봇 개념 노트</a><small>개념 하나씩, 이어서 공부하는 기록</small></header>
+<main id="app">불러오는 중...</main>
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({startOnLoad:false,securityLevel:"strict"});
+// 쓴 노트 목록. 새 노트를 쓰면 여기에 파일 이름을 추가한다.
+const NOTES=["00-지도","C4-회전행렬","D1-동차변환","D3-TF2"];
+const byId={};NOTES.forEach(n=>{const m=n.match(/^([A-J]\d+)-/);if(m)byId[m[1]]=n;});
+const app=document.getElementById("app");
+function link(id){return byId[id]?`<a href="#/${byId[id]}">${id}</a>`:`<a class="todo" title="작성 예정">${id}</a>`;}
+async function show(){
+  const name=decodeURIComponent((location.hash.replace(/^#\//,""))||"00-지도");
+  const res=await fetch(encodeURI(name+".md"));
+  if(!res.ok){app.textContent="노트를 찾을 수 없습니다: "+name;return;}
+  let md=await res.text();
+  md=md.replace(/\[\[([A-J]\d+)[^\]]*\]\]/g,(_,id)=>`@@${id}@@`);
+  const html=marked.parse(md.replace(/```mermaid\n([\s\S]*?)```/g,(_,c)=>`<div class="mermaid">${c.replace(/</g,"&lt;")}</div>\n`));
+  app.innerHTML=html.replace(/@@([A-J]\d+)@@/g,(_,id)=>link(id));
+  // 표와 본문에 적힌 번호(D3 같은 것)도 링크로
+  const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("pre,code,a,.mermaid,h1,h2")?NodeFilter.FILTER_REJECT:/\b[A-J]\d\b/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}),ts=[];
+  while(w.nextNode())ts.push(w.currentNode);
+  ts.forEach(t=>{const s=document.createElement("span");s.innerHTML=t.nodeValue.replace(/</g,"&lt;").replace(/\b([A-J]\d)\b/g,(_,id)=>byId[id]?link(id):id);t.replaceWith(s);});
+  document.title=(app.querySelector("h1")?.textContent||"로봇 개념 노트");
+  window.scrollTo(0,0);
+  await mermaid.run({querySelector:".mermaid"});
+}
+addEventListener("hashchange",show);show();
+</script></body></html>
