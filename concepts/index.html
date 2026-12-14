@@ -1,30 +1,83 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>로봇 개념 노트</title>
+<!-- 디자인: VoltAgent/awesome-design-md 의 Notion DESIGN.md 토큰(색, 모서리, 카드 틴트)을 적용 -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
-body{margin:0;background:#f7f7f5;color:#1d2733;font:16px/1.8 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
-header{padding:14px 22px;background:#fff;border-bottom:1px solid #e3e3df;display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
-header a{color:#1d2733;text-decoration:none;font-weight:700}header small{color:#777}
-main{max-width:900px;margin:0 auto;padding:24px 22px 80px}
-table{border-collapse:collapse;width:100%;margin:16px 0;font-size:14.5px}
-th,td{border:1px solid #deded9;padding:6px 9px;vertical-align:top}th{background:#efefea;text-align:left}
-pre{background:#fff;border:1px solid #deded9;padding:12px;overflow:auto;border-radius:6px;font-size:13.5px;line-height:1.5}
-code{background:#ecece7;padding:1px 4px;border-radius:3px}pre code{background:none;padding:0}
-.mermaid{background:#fff;border:1px solid #deded9;border-radius:6px;padding:12px;margin:14px 0;text-align:center}
-a{color:#1b5fa8}a.todo{color:#999;text-decoration:none;border-bottom:1px dotted #bbb}
-h1{line-height:1.35}h2{margin-top:2em;border-bottom:1px solid #e3e3df;padding-bottom:4px}
+:root{
+  --primary:#5645d4;--primary-pressed:#4534b3;--navy:#0a1530;--navy-mid:#1a2a52;
+  --link:#0075de;--canvas:#fff;--surface:#f6f5f4;--hairline:#e5e3df;--hairline-strong:#c8c4be;
+  --ink:#1a1a1a;--charcoal:#37352f;--slate:#5d5b54;--steel:#787671;--stone:#a4a097;--on-dark-muted:#a4a097;
+  --peach:#ffe8d4;--rose:#fde0ec;--mint:#d9f3e1;--lavender:#e6e0f5;--sky:#dcecfa;--yellow:#fef7d6;--cream:#f8f5e8;
+  --r-md:8px;--r-lg:12px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--charcoal);font:16px/1.75 "Pretendard Variable",Pretendard,Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.band{background:var(--navy);color:#fff}
+.band .in{max-width:920px;margin:0 auto;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.band .brand{font-weight:600;font-size:17px;letter-spacing:-.2px;color:#fff;text-decoration:none}
+.band .sub{color:var(--on-dark-muted);font-size:13px;margin-left:12px;font-weight:400}
+.btn{display:inline-block;padding:8px 16px;border-radius:var(--r-md);font-size:14px;font-weight:500;text-decoration:none;line-height:1.3}
+.btn.dark{border:1px solid var(--on-dark-muted);color:#fff}
+.btn.dark:hover{background:var(--navy-mid);text-decoration:none}
+main{max-width:920px;margin:0 auto;padding:40px 24px 96px}
+h1{font-size:40px;line-height:1.2;letter-spacing:-.8px;font-weight:600;color:var(--ink);margin:0 0 12px}
+h1+p{color:var(--steel);font-size:14px;margin:0 0 28px}
+h2{font-size:24px;line-height:1.3;letter-spacing:-.3px;font-weight:600;color:var(--ink);margin:0 0 12px}
+main>h2{margin-top:56px;padding-top:12px;border-top:1px solid var(--hairline)}
+h3{font-size:18px;font-weight:600;color:var(--ink)}
+p,li{color:var(--charcoal)}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+a.todo{color:var(--stone);cursor:default;border-bottom:1px dotted var(--hairline-strong)}a.todo:hover{text-decoration:none}
+a.id{display:inline-block;padding:0 6px;border-radius:4px;background:var(--lavender);color:var(--primary);font-weight:600;font-size:.92em}
+a.id:hover{background:var(--primary);color:#fff;text-decoration:none}
+code{background:var(--surface);padding:2px 5px;border-radius:4px;font:13.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--charcoal)}
+pre{background:var(--surface);border:1px solid var(--hairline);padding:14px 16px;overflow:auto;border-radius:var(--r-lg);line-height:1.55}
+pre code{background:none;padding:0}
+table{border-collapse:separate;border-spacing:0;width:100%;margin:16px 0 24px;font-size:14.5px;border:1px solid var(--hairline);border-radius:var(--r-lg);overflow:hidden;display:block;overflow-x:auto}
+th,td{padding:10px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--hairline)}
+th{background:var(--surface);color:var(--slate);font-weight:600;font-size:13px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.mermaid{background:var(--canvas);border:1px solid var(--hairline);border-radius:var(--r-lg);padding:18px;margin:18px 0;text-align:center;overflow-x:auto}
+.card{border-radius:var(--r-lg);padding:24px 28px;margin:20px 0}
+.card>h2{margin-top:0;border:0;padding:0}
+.card>*:last-child{margin-bottom:0}
+.card pre{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.06)}
+.card code{background:rgba(255,255,255,.75)}
+.t-yellow{background:var(--yellow)}.t-peach{background:var(--peach)}.t-rose{background:var(--rose)}
+.t-sky{background:var(--sky)}.t-lavender{background:var(--lavender)}.t-mint{background:var(--mint)}.t-cream{background:var(--cream)}
+.card.plain{background:var(--canvas);border:1px solid var(--hairline)}
+ol,ul{padding-left:22px}
+@media(max-width:600px){h1{font-size:30px}main{padding:28px 16px 72px}.card{padding:18px}}
 </style></head><body>
-<header><a href="#/00-지도">로봇 개념 노트</a><small>개념 하나씩, 이어서 공부하는 기록</small></header>
+<div class="band"><div class="in"><div><a class="brand" href="#/00-지도">로봇 개념 노트</a><span class="sub">개념 하나씩, 이어서 공부하는 기록</span></div><a class="btn dark" href="#/00-지도">개념 지도</a></div></div>
 <main id="app">불러오는 중...</main>
 <script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
 <script type="module">
 import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
-mermaid.initialize({startOnLoad:false,securityLevel:"strict"});
+mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:"base",themeVariables:{
+  fontFamily:'"Pretendard Variable",Pretendard,system-ui,sans-serif',primaryColor:"#e6e0f5",primaryBorderColor:"#5645d4",
+  primaryTextColor:"#1a1a1a",lineColor:"#5d5b54",secondaryColor:"#dcecfa",tertiaryColor:"#f6f5f4"}});
 // 쓴 노트 목록. 새 노트를 쓰면 여기에 파일 이름을 추가한다.
 const NOTES=["00-지도","C4-회전행렬","D1-동차변환","D3-TF2"];
+// 절 이름에 따라 카드 색을 정한다 (Notion 카드 틴트)
+const TINT=[["오늘 배운 것","yellow"],["왜 필요한가","peach"],["그림으로 보기","plain"],["직접 돌려 본 것","mint"],
+  ["헷갈리는","rose"],["프로젝트에서 만난","sky"],["스스로 점검","lavender"],["더 볼 것","cream"]];
 const byId={};NOTES.forEach(n=>{const m=n.match(/^([A-J]\d+)-/);if(m)byId[m[1]]=n;});
 const app=document.getElementById("app");
-function link(id){return byId[id]?`<a href="#/${byId[id]}">${id}</a>`:`<a class="todo" title="작성 예정">${id}</a>`;}
+const link=id=>byId[id]?`<a class="id" href="#/${byId[id]}">${id}</a>`:`<a class="todo" title="작성 예정">${id}</a>`;
+function cards(){
+  // 노트 페이지("오늘 배운 것" 절이 있는 글)에서만 h2 와 뒤따르는 내용을 카드로 묶는다.
+  const hs=[...app.querySelectorAll(":scope>h2")];
+  if(!hs.some(h=>h.textContent.startsWith("오늘 배운 것")))return;
+  hs.forEach(h=>{
+    const t=TINT.find(([k])=>h.textContent.includes(k));
+    const box=document.createElement("section");box.className="card "+(t&&t[1]!=="plain"?"t-"+t[1]:"plain");
+    h.before(box);box.append(h);
+    while(box.nextSibling&&box.nextSibling.nodeName!=="H2")box.append(box.nextSibling);
+  });
+}
 async function show(){
   const name=decodeURIComponent((location.hash.replace(/^#\//,""))||"00-지도");
   const res=await fetch(encodeURI(name+".md"));
@@ -37,9 +90,15 @@ async function show(){
   const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("pre,code,a,.mermaid,h1,h2")?NodeFilter.FILTER_REJECT:/\b[A-J]\d\b/.test(n.nodeValue)?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}),ts=[];
   while(w.nextNode())ts.push(w.currentNode);
   ts.forEach(t=>{const s=document.createElement("span");s.innerHTML=t.nodeValue.replace(/</g,"&lt;").replace(/\b([A-J]\d)\b/g,(_,id)=>byId[id]?link(id):id);t.replaceWith(s);});
+  cards();
   document.title=(app.querySelector("h1")?.textContent||"로봇 개념 노트");
   window.scrollTo(0,0);
-  await mermaid.run({querySelector:".mermaid"});
+  // 여러 그림을 한꺼번에 그리면 서로 섞이므로 하나씩, 고유 id 로 그린다.
+  const els=[...app.querySelectorAll(".mermaid")];
+  for(let i=0;i<els.length;i++){
+    try{const {svg}=await mermaid.render("mmd"+Date.now()+"_"+i,els[i].textContent);els[i].innerHTML=svg;}
+    catch(e){els[i].textContent="그림을 그리지 못했습니다: "+e.message;}
+  }
 }
 addEventListener("hashchange",show);show();
 </script></body></html>
